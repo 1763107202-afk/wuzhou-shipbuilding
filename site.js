@@ -126,15 +126,41 @@ document.querySelectorAll("[data-vessel-image]").forEach((link) => link.addEvent
   }
 }));
 
+function dismissDialog(dialog) {
+  if (dialog.hasAttribute("data-closing")) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || typeof dialog.animate !== "function") {
+    dialog.close();
+    return;
+  }
+  dialog.dataset.closing = "";
+  const slide = dialog === brochure ? "translateX(7%)" : "translateY(7px)";
+  const animation = dialog.animate(
+    [{ transform:"none", opacity:1 }, { transform:slide, opacity:0 }],
+    {duration:205,easing:"cubic-bezier(.22,.65,.25,1)",fill:"forwards"},
+  );
+  animation.finished.then(() => dialog.close(), () => {}).finally(() => {
+    animation.cancel();
+    delete dialog.dataset.closing;
+  });
+}
+
 for (const dialog of [brochure, photo]) {
+  dialog?.addEventListener("submit", event => {
+    event.preventDefault();
+    dismissDialog(dialog);
+  });
+  dialog?.addEventListener("cancel", event => {
+    event.preventDefault();
+    dismissDialog(dialog);
+  });
   dialog?.addEventListener("click", (event) => {
     if (event.target !== dialog) return;
     const bounds = dialog.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
-        event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+        event.clientY < bounds.top || event.clientY > bounds.bottom) dismissDialog(dialog);
   });
 }
-
 
 document.addEventListener("keydown", event => {
   if ((event.key === " " || event.key === "Enter") && event.target instanceof HTMLButtonElement && !event.target.disabled) {
@@ -149,4 +175,131 @@ window.addEventListener("blur", releaseKeys);
 document.addEventListener("focusout", event => {
   if (event.target instanceof HTMLButtonElement) delete event.target.dataset.pressed;
 });
+
+
+const deck = document.querySelector("[data-hero-deck]");
+if (deck) {
+  const stack = deck.querySelector(".hero-stack");
+  const sheets = [...stack.querySelectorAll(".hero-sheet")];
+  const dots = [...deck.querySelectorAll("[data-deck-select]")];
+  const expand = deck.querySelector("[data-deck-expand]");
+  const name = deck.querySelector("[data-deck-name]");
+  const kind = deck.querySelector("[data-deck-kind]");
+  const motions = matchMedia("(prefers-reduced-motion: reduce)");
+  let first = 0;
+  let open = false;
+  let touch;
+  let suppressClick = false;
+
+  function loadSheet(sheet) {
+    const image = sheet.querySelector("img[data-src]");
+    if (!image) return;
+    image.src = image.dataset.src;
+    image.removeAttribute("data-src");
+  }
+
+  function arrange() {
+    deck.toggleAttribute("data-fanned", open);
+    sheets.forEach((sheet, i) => {
+      const delta = (i - first + sheets.length) % sheets.length;
+      const slot = !delta ? 0 : delta === 1 ? 1 : delta === sheets.length - 1 ? 2 : 3;
+      const shown = open || !delta;
+      if (open || slot !== 3) loadSheet(sheet);
+      sheet.dataset.slot = String(slot);
+      sheet.style.setProperty("--fan-x", ((i - (sheets.length - 1) / 2) * 12) + "%");
+      sheet.style.setProperty("--fan-angle", ((i - (sheets.length - 1) / 2) * 8) + "deg");
+      sheet.style.setProperty("--fan-y", (Math.abs(i - (sheets.length - 1) / 2) * 10 - 10) + "%");
+      sheet.style.setProperty("--fan-layer", i + 1);
+      sheet.tabIndex = shown ? 0 : -1;
+      sheet.toggleAttribute("aria-hidden", !shown);
+      sheet.setAttribute("aria-label", open ? "查看" + sheet.dataset.vessel : "展开代表船舶影像");
+      dots[i].setAttribute("aria-pressed", String(i === first));
+    });
+    expand.setAttribute("aria-expanded", String(open));
+    expand.textContent = open ? "收起船照" : "展开船照";
+    name.textContent = sheets[first].dataset.vessel;
+    kind.textContent = sheets[first].dataset.kind;
+  }
+
+  function setOpen(next) {
+    open = next;
+    arrange();
+  }
+
+  function select(index) {
+    const prev = first;
+    const wasOpen = open;
+    first = (index + sheets.length) % sheets.length;
+    open = false;
+    arrange();
+    if (!wasOpen && prev !== first && !motions.matches && sheets[first].animate) {
+      sheets[first].querySelector("img").animate(
+        [{opacity:.72,transform:"scale(1.035)"},{opacity:1,transform:"scale(1)"}],
+        {duration:430,easing:"cubic-bezier(.16,1,.3,1)"},
+      );
+    }
+  }
+
+  sheets.forEach((sheet, i) => {
+    sheet.setAttribute("role", "button");
+    sheet.addEventListener("click", (event) => {
+      if (suppressClick) { suppressClick = false; event.preventDefault(); return; }
+      if (open || i !== first) {
+        select(i);
+        if (event.detail === 0) sheets[first].focus({preventScroll:true});
+      } else setOpen(true);
+    });
+    sheet.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        sheet.click();
+      }
+    });
+  });
+  deck.querySelectorAll("[data-deck-step]").forEach(control => control.addEventListener("click", () => select(first + Number(control.dataset.deckStep))));
+  dots.forEach((control, i) => control.addEventListener("click", () => select(i)));
+  expand.addEventListener("click", () => setOpen(!open));
+  deck.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && open) {
+      setOpen(false);
+      expand.focus({preventScroll:true});
+    }
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const onSheet = event.target?.classList.contains("hero-sheet");
+    event.preventDefault();
+    select(first + (event.key === "ArrowLeft" ? -1 : 1));
+    if (onSheet) sheets[first].focus({preventScroll:true});
+  });
+  stack.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse") return;
+    suppressClick = false;
+    touch = {id:event.pointerId,x:event.clientX,y:event.clientY};
+  });
+  stack.addEventListener("pointerup", (event) => {
+    if (touch?.id !== event.pointerId) return;
+    const dx = event.clientX - touch.x;
+    const dy = event.clientY - touch.y;
+    touch = null;
+    if (open || Math.abs(dx) < 32 || Math.abs(dx) <= Math.abs(dy) * 1.3) return;
+    suppressClick = true;
+    setTimeout(() => { suppressClick = false; }, 375);
+    select(first + (dx < 0 ? 1 : -1));
+  });
+  stack.addEventListener("pointercancel", () => { touch = null; });
+  deck.querySelector(".deck-controls").hidden = false;
+  arrange();
+}
+
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const areas = document.querySelectorAll(".tour-promo-grid figure, .section-head, .about-figure, .facilities .gantry");
+  const appear = new IntersectionObserver((changes, observer) => {
+    for (const {target,isIntersecting} of changes) {
+      if (isIntersecting) {
+        target.classList.add("entered-view");
+        observer.unobserve(target);
+      }
+    }
+  }, {threshold:.15});
+  areas.forEach(area => appear.observe(area));
+}
 

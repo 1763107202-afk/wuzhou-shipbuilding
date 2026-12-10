@@ -149,7 +149,7 @@ async function setup(catalog, buffer) {
   const routes = new THREE.Group();
   scene.add(routes);
   routes.visible = false;
-  const lineMaterial = new THREE.LineBasicMaterial({color:"#fff2ba", opacity:.95, transparent:true, depthTest:false});
+  const lineMaterial = new THREE.LineBasicMaterial({color:"#fff2ba", opacity:0, transparent:true, depthTest:false});
   for (const route of catalog.routes) {
     const shape = new THREE.BufferGeometry().setFromPoints(route.points.map(([x,y,z]) => new THREE.Vector3(x, y+2.2, -z)));
     const line = new THREE.Line(shape, lineMaterial);
@@ -252,11 +252,22 @@ async function setup(catalog, buffer) {
   chooser.addEventListener("change", () => focusZone(chooser.value));
   root.querySelectorAll("[data-spot]").forEach((stop) => stop.addEventListener("click", () => focusZone(stop.dataset.spot)));
   tabs.forEach((tab) => tab.addEventListener("click", () => useCamera(tab.dataset.camera)));
-  root.querySelector("[data-route]").addEventListener("click", (event) => {
-    routes.visible = !routes.visible;
+  let roadMotion;
+  const routeToggle = root.querySelector("[data-route]");
+  routeToggle.addEventListener("click", () => {
+    const show = routeToggle.getAttribute("aria-pressed") !== "true";
     needsFrame = true;
-    event.currentTarget.setAttribute("aria-pressed", String(routes.visible));
-    event.currentTarget.textContent=routes.visible ? "隐藏厂内道路" : "显示厂内道路";
+    routeToggle.setAttribute("aria-pressed", String(show));
+    routeToggle.textContent = show ? "隐藏厂内道路" : "显示厂内道路";
+    const to = show ? .95 : 0;
+    if (reduceMotion.matches) {
+      roadMotion = undefined;
+      lineMaterial.opacity = to;
+      routes.visible = show;
+    } else {
+      routes.visible = true;
+      roadMotion = {from:lineMaterial.opacity, to, start:performance.now()};
+    }
   });
 
   const size = () => {
@@ -323,6 +334,15 @@ async function setup(catalog, buffer) {
         motion=undefined;
         controls.enabled=true;
         theater.removeAttribute("data-traveling");
+      }
+    }
+    if (roadMotion) {
+      const amount = Math.max(0, Math.min(1, (time - roadMotion.start) / 385));
+      lineMaterial.opacity = THREE.MathUtils.lerp(roadMotion.from, roadMotion.to, amount);
+      needsFrame = true;
+      if (amount === 1) {
+        routes.visible = roadMotion.to > 0;
+        roadMotion = undefined;
       }
     }
     controls.update();
