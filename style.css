@@ -590,3 +590,176 @@ button:not([disabled]):active,button[data-pressed],.button:active,.text-link:act
 .projects .record-body p { animation:sheet-enter .37s var(--motion-pop) both; }
 .projects .record[open] .record-figure { animation:document-photo .5s var(--motion-pop) both; }
 
+
+/* Painted steel, river water, red oxide and the yellow of lifting gear. */
+:root {
+  --paper:#f2f4ef;
+  --ink:#132e37;
+  --muted:#395966;
+  --sea:#225c6d;
+  --line:#afc0be;
+  --shade:#d2e0df;
+  --shallow:#e1e9e3;
+  --copper:#a04834;
+  --amber:#f4bf78;
+}
+.header { background:#f6f7f2; }
+.hero-zone { background:#eaf0eb; padding-bottom:0; border-bottom:0; }
+.hero-zone::before {
+  inset:0; clip-path:none; opacity:.39;
+  background:linear-gradient(109deg,#eef2e600 12%,#cee0dc66 63%,#83a9ab66 100%),url("assets/steel-surface.webp") center/670px auto;
+}
+.hero-deck .hero-sheet { box-shadow:0 .9rem 2.15rem #132f3d58; }
+.hero-sheet figcaption { background:#152f3be8; }
+.fact-flow {
+  position:relative; isolation:isolate; color:#f8faf4;
+  border-block:0; padding-block:1.52rem 1.7rem; margin-top:.8rem;
+}
+.fact-flow::before {
+  content:""; position:absolute; inset:0 calc(-1 * var(--edge)) 0;
+  width:100vw; left:50%; transform:translateX(-50%); z-index:-1;
+  background:linear-gradient(90deg,#112f39e3,#0e3543b3 62%,#15434acc),url("assets/river.webp") center 48%/cover;
+}
+.fact-flow dt { color:#dbeceb; }
+.fact-flow dd { color:#fff7e8; }
+.fact-flow dd span { color:#deeaeb; }
+.home .tour-promo {
+  background:#e7ece5;
+  color:var(--ink);
+  border-bottom:1px solid #c7d5d0;
+}
+.home .tour-promo h2 { color:var(--ink); }
+.home .tour-promo p { color:var(--muted); }
+.home .tour-promo figcaption { color:var(--muted); }
+.home .tour-promo-grid::before {
+  inset:0 0 0 calc(-1 * var(--edge)); opacity:.14; background:url("assets/steel-surface.webp") center/650px;
+  clip-path:polygon(0 0,96% 0,89% 100%,0 100%);
+}
+.tour-promo .button { background:var(--amber); color:#292e30; }
+.page-lead::before {
+  inset:0 0 .65rem 49%; opacity:.94;
+  background:
+    linear-gradient(95deg,var(--paper),#f2f4efa6 34%,#f2f4ef2e 85%),
+    var(--lead-photo,url("assets/river.webp")) var(--lead-focus,center 52%)/cover;
+  clip-path:polygon(3% 0,100% 0,100% 83%,0 100%);
+  border-radius:0 0 1.5rem 40%;
+}
+.about { --lead-photo:url("assets/yard-build.webp"); --lead-focus:center 45%; }
+.yard { --lead-photo:url("assets/harbor-wide.webp"); --lead-focus:center 46%; }
+.tour { --lead-photo:url("assets/river.webp"); --lead-focus:center 57%; }
+.fleet { --lead-photo:url("assets/tianyi.webp"); --lead-focus:center 58%; }
+.projects { --lead-photo:url("assets/gaoyuan.webp"); --lead-focus:center 57%; }
+.page-lead p { position:relative; max-width:min(41rem,62%); }
+.page-lead h1 { position:relative; }
+.projects .record-date { color:#88432e; }
+.projects .record[open] summary { background:#e9e9df; }
+.fleet .spec { color:#93422d; }
+.fleet .switch-list button[aria-selected="true"] { background:#eadfd4; color:#773623; border-color:#c9a799; }
+.footer {
+  background:#dfebe3 url("assets/steel-surface.webp") 50% 0/cover;
+  background-blend-mode:soft-light;
+  border-top-color:#8fa7a5;
+}
+@media (min-width: 1500px) {
+  .fact-flow::before { width:100vw; }
+}
+@media (max-width:700px) {
+  .hero-zone::before { opacity:.25; }
+  .fact-flow { padding-block:1.2rem 1.34rem; }
+  .page-lead::before { inset:0 0 .44rem 56%; opacity:.49; }
+  .page-lead p { max-width:100%; }
+  .viewer-tools { top:.35rem; background:#112f3cda; }
+}
+
+.hero-zone { overflow:clip; }
+
+.nav .mobile-contact { display:none; }
+.header-contact[aria-current="page"] { color:#8e412c; border-color:#bb846f; }
+.profile-mast {
+  padding-block:clamp(2.4rem,4.7vw,5.3rem) clamp(1.35rem,3vw,3.35rem);
+  background:#e8ede7 url("assets/steel-surface.webp") 35% 36%/720px;
+  background-blend-mode:soft-light;
+}
+.profile-mast h1 { font-size:clamp(2.32rem,4.62vw,4.7rem); max-width:none; word-break:keep-all; }
+.profile-mast p { max-width:60ch; }
+.profile-mast .profile-trade { color:#1a4f60; font-size:clamp(1.03rem,1.57vw,1.26rem); font-weight:700; margin-top:1.1rem; }
+.profile-mast p:last-child { margin-top:.5rem; }
+.profile-panorama { position:relative; isolation:isolate; margin-top:clamp(-1.5rem,-1.45vw,-.6rem); }
+.profile-panorama > img {
+  aspect-ratio:2264/1114;
+  object-fit:cover;
+  clip-path:polygon(0 4%,100% 0,100% 95%,0 100%);
+  animation:port-reveal .76s var(--motion-pop) both;
+}
+@keyframes port-reveal {
+  from { opacity:.62; clip-path:polygon(0 10%,100% 4%,100% 91%,0 95%); }
+  to { opacity:1; clip-path:polygon(0 4%,100% 0,100% 95%,0 100%); }
+}
+.profile-panorama figcaption {
+  position:absolute; left:50%; bottom:clamp(.9rem,3.25vw,3rem); transform:translateX(-50%);
+  color:#f9f7ef; display:flex; justify-content:space-between; align-items:end; gap:.5rem;
+  font-weight:700; margin:0; text-shadow:0 1px 7px #112f3acc;
+}
+.profile-land { white-space:nowrap; text-align:right; }
+.profile-land b { font:700 clamp(1.7rem,5.1vw,4.6rem)/.95 var(--display); }
+.profile-land > span { display:block; font-weight:500; }
+.profile-directory { margin-block:clamp(2.4rem,5vw,5.2rem); }
+.profile-directory .switch-list { margin:0; }
+.profile-chapter {
+  display:grid; grid-template-columns:.95fr 1.1fr; align-items:center; gap:1.3rem 4rem;
+  min-height:15rem; padding-block:2rem;
+}
+.profile-chapter p,.profile-fleet p { margin-top:.73rem; max-width:42em; }
+.profile-chapter .text-link,.profile-fleet .text-link { margin-top:.7rem; }
+.profile-specs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.profile-specs > div { border-top:1px solid #90b6b7; padding-top:.7rem; }
+.profile-specs dt { color:var(--muted); font-size:.91rem; }
+.profile-specs dd { color:#22566a; font-size:clamp(1.28rem,2.6vw,2.6rem); font-weight:720; font-variant-numeric:tabular-nums; letter-spacing:-.04em; white-space:nowrap; }
+.profile-specs small { font-size:.85rem; font-weight:650; letter-spacing:0; }
+.profile-photos { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; align-items:end; }
+.profile-photos figure:first-child { margin-bottom:1rem; }
+.profile-photos .photograph { aspect-ratio:1.2; border-radius:.55rem 1.7rem .65rem .65rem; }
+.profile-photos img { height:100%; object-fit:cover; }
+.profile-fleet { padding-block:2rem 1.8rem; }
+.profile-switch .switch-panel.enter > div { animation:chapter-in .49s var(--motion-pop) both; }
+@keyframes chapter-in {
+  from { opacity:.45; transform:translateX(var(--slide-from)); }
+  to { opacity:1; transform:none; }
+}
+.profile-library { background:#183b47 url("assets/river.webp") center/cover; background-blend-mode:multiply; color:#fbf7eb; }
+.profile-library-grid {
+  display:grid; grid-template-columns:1fr .85fr; align-items:center; gap:clamp(2rem,6vw,7rem);
+  padding-block:clamp(2rem,4vw,4.25rem); overflow:clip;
+}
+.profile-library p { color:#dce9e8; margin-top:1rem; max-width:32em; }
+.profile-library .actions { margin-top:1.2rem; }
+.profile-library .button { background:var(--amber); color:#233943; border-color:var(--amber); }
+.profile-library .button:hover { background:#ffe1b9; border-color:#ffe1b9; }
+.profile-library .text-link { color:#eaf5f5; }
+.profile-book {
+  display:block; max-width:19rem; max-height:20rem; overflow:hidden;
+  margin:1rem auto -9rem;
+  transform:rotate(7deg);
+  border-radius:.35rem;
+  box-shadow:0 .65rem 2rem #092b38ad;
+  outline-offset:5px;
+  transition:transform .46s var(--motion-pop);
+}
+.profile-book:hover,.profile-book:focus-visible { transform:translateY(-.65rem) rotate(1.5deg); }
+.profile-book.entered-view { animation:book-in .65s var(--motion-pop); }
+@keyframes book-in { from { opacity:.64; transform:translateY(1.3rem) rotate(13deg); } to { opacity:1; transform:translateY(0) rotate(7deg); } }
+@media(max-width:700px) {
+  .nav .mobile-contact { display:inline-grid; }
+  .profile-mast h1 { font-size:clamp(2rem,8.6vw,3.7rem); }
+  .profile-panorama figcaption { bottom:.9rem; font-size:.76rem; }
+  .profile-land > span { display:none; }
+  .profile-chapter,.profile-library-grid { grid-template-columns:1fr; gap:1.2rem; min-height:auto; }
+  .profile-photos { gap:.6rem; }
+  .profile-library-grid { padding-bottom:0; }
+  .profile-book { width:77%; margin:.5rem auto -7.4rem; }
+  .profile-specs dt { font-size:.83rem; min-height:2.85em; }
+  .profile-specs dd { font-size:clamp(1.03rem,5.22vw,1.28rem); }
+  .profile-specs dd small { font-size:.74rem; }
+}
+
+

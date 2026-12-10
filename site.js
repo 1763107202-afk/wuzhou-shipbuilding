@@ -132,7 +132,15 @@ function openReadingPanel(dialog, event, trigger) {
 
 document.querySelectorAll("[data-brochure]").forEach((link) => link.addEventListener("click", (event) => {
   if (openReadingPanel(brochure, event, link)) {
-    brochure.querySelector("[data-brochure-page]").src = "assets/brochure.webp";
+    const illustrated = link.dataset.brochure === "illustrated";
+    const preview = brochure.querySelector("[data-brochure-page]");
+    preview.src = illustrated ? "assets/profile-sheet.webp" : "assets/brochure.webp";
+    preview.alt = illustrated ? "五洲船舶重工图文企业简介" : "五洲船舶重工企业简介原件";
+    brochure.querySelector("h2").textContent = illustrated ? "图文企业手册" : "企业手册";
+    brochure.querySelector("[data-open-pdf]").href = link.href;
+    const download = brochure.querySelector("[data-download-pdf]");
+    download.href = link.href;
+    download.download = illustrated ? "五洲船舶重工图文简介.pdf" : "五洲船舶重工简介.pdf";
   }
 }));
 
@@ -310,7 +318,7 @@ if (deck) {
 }
 
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const areas = document.querySelectorAll(".tour-promo-grid figure, .section-head, .about-figure, .facilities .gantry, .about .info-table, .process-line, .vessel-strip");
+  const areas = document.querySelectorAll(".tour-promo-grid figure, .section-head, .about-figure, .facilities .gantry, .about .info-table, .process-line, .vessel-strip, .profile-book");
   const appear = new IntersectionObserver((changes, observer) => {
     for (const {target,isIntersecting} of changes) {
       if (isIntersecting) {

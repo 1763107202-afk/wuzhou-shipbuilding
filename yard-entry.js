@@ -46,7 +46,7 @@ button.addEventListener("click", async () => {
       return readGeometry(response);
     });
     const [{setupYard}, data, bytes] = await Promise.all([
-      import("./yard-viewer.js?v=harbor3"), metadata, geometry,
+      import("./yard-viewer.js?v=harbor5"), metadata, geometry,
     ]);
     meter.value = 96;
     message.textContent = "正在呈现沿河视角…";
