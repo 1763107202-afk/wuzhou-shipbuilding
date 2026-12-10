@@ -1,80 +1,13 @@
 import * as THREE from "three";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 
-const root = document.querySelector("[data-yard-viewer]");
-const stage = root.querySelector("[data-yard-stage]");
-const canvasHost = root.querySelector("[data-yard-canvas]");
-const button = root.querySelector("[data-yard-start]");
-const message = root.querySelector(".viewer-status");
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const info = root.querySelector(".spot-info");
-const chooser = root.querySelector("[data-yard-zone]");
-const theater = root.querySelector(".viewer-window");
-const cover = root.querySelector(".viewer-cover");
-const meter = root.querySelector("[data-yard-progress]");
-const alternative = root.querySelector(".viewer-alternative");
-let running = false;
-const paint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+export async function setupYard(root, catalog, buffer) {
+  const canvasHost = root.querySelector("[data-yard-canvas]");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const theater = root.querySelector(".viewer-window");
+  const info = root.querySelector(".spot-info");
+  const chooser = root.querySelector("[data-yard-zone]");
 
-async function readGeometry(mesh) {
-  const total = Number(mesh.headers.get("Content-Length"));
-  let received = 0;
-  const progress = new TransformStream({
-    transform(chunk, controller) {
-      received += chunk.byteLength;
-      if (total > 0) meter.value = Math.min(95, received / total * 95);
-      controller.enqueue(chunk);
-    },
-  });
-  return new Response(mesh.body.pipeThrough(progress).pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-}
-
-button.addEventListener("click", async () => {
-  if (running) return;
-  running = true;
-  button.disabled = true;
-  meter.hidden = false;
-  meter.removeAttribute("value");
-  alternative.hidden = true;
-  theater.dataset.phase = "loading";
-  root.setAttribute("aria-busy", "true");
-  button.textContent = "正在进入船厂";
-  message.textContent = "正在载入厂区模型…";
-  try {
-    await paint();
-    const [metadata, mesh] = await Promise.all([
-      fetch("./assets/yard-map.json"),
-      fetch("./assets/wuzhou-yard.mesh.bin"),
-    ]);
-    if (!metadata.ok || !mesh.ok || !mesh.body) throw new Error("模型文件未读取");
-    const [data, bytes] = await Promise.all([metadata.json(), readGeometry(mesh)]);
-    meter.value = 96;
-    message.textContent = "正在呈现沿河视角…";
-    await paint();
-    await setup(data, bytes);
-    await paint();
-    root.removeAttribute("aria-busy");
-    stage.inert = false;
-    stage.removeAttribute("aria-hidden");
-    cover.inert = true;
-    theater.dataset.phase = "ready";
-    root.querySelector("[data-yard-inspector]").hidden = false;
-    root.querySelector("[data-view-help]").hidden = false;
-    canvasHost.focus({ preventScroll: true });
-  } catch (error) {
-    root.removeAttribute("aria-busy");
-    theater.dataset.phase = "error";
-    meter.hidden = true;
-    alternative.hidden = false;
-    message.textContent = "暂时无法启动三维厂区。";
-    button.textContent = "重新加载";
-    button.disabled = false;
-    running = false;
-    console.warn("三维厂区未能启动", error);
-  }
-});
-
-async function setup(catalog, buffer) {
   const header = new TextDecoder().decode(new Uint8Array(buffer, 0, 4));
   if (header !== "WZ01") throw new Error("厂区模型格式不正确");
   const scene = new THREE.Scene();

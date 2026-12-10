@@ -554,3 +554,39 @@ button:not([disabled]):active,button[data-pressed],.button:active,.text-link:act
   .hero-sheet figcaption { font-size:.74rem; padding:.42rem .5rem; }
 }
 
+
+.about-figure.entered-view {
+  animation:document-photo .76s var(--motion-pop) both;
+}
+@keyframes document-photo {
+  from { clip-path:inset(4% 0 5% 4% round 1rem); opacity:.62; }
+  to { clip-path:inset(0 round 0); opacity:1; }
+}
+.about .info-table.entered-view > div { animation:lift-into-view .52s var(--motion-pop) both; }
+.about .info-table.entered-view > div:nth-child(2) { animation-delay:40ms; }
+.about .info-table.entered-view > div:nth-child(3) { animation-delay:80ms; }
+.about .info-table.entered-view > div:nth-child(4) { animation-delay:120ms; }
+.yard-switch .switch-panel.enter .photograph { animation:yard-shift .57s var(--motion-pop) both; }
+@keyframes yard-shift { from { transform:translateX(var(--slide-from)); opacity:.57; } to { transform:none; opacity:1; } }
+.process-line { position:relative; }
+.process-line.entered-view::after {
+  content:""; position:absolute; left:0; right:0; top:-1px; height:1px; background:#198280;
+  transform-origin:left; animation:process-trace .8s var(--motion-pop) both; pointer-events:none;
+}
+@keyframes process-trace { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+.process-line.entered-view li { animation:lift-into-view .55s var(--motion-pop) both; }
+.process-line.entered-view li:nth-child(2) { animation-delay:70ms; }
+.process-line.entered-view li:nth-child(3) { animation-delay:140ms; }
+.process-line.entered-view li:nth-child(4) { animation-delay:210ms; }
+.fleet-switch .switch-panel.enter .photograph { animation:fleet-slide .54s var(--motion-pop) both; }
+.fleet-switch .switch-panel.enter .fleet-description { animation-delay:40ms; }
+@keyframes fleet-slide { from { transform:translateX(var(--slide-from)) scale(.987); opacity:.4; } to { transform:none; opacity:1; } }
+.vessel-strip.entered-view { animation:none; }
+.vessel-strip.entered-view .vessel-card { animation:lift-into-view .48s var(--motion-pop) both; }
+.vessel-strip.entered-view .vessel-card:nth-child(2) { animation-delay:38ms; }
+.vessel-strip.entered-view .vessel-card:nth-child(3) { animation-delay:76ms; }
+.vessel-strip.entered-view .vessel-card:nth-child(4) { animation-delay:114ms; }
+.vessel-strip.entered-view .vessel-card:nth-child(5) { animation-delay:152ms; }
+.projects .record-body p { animation:sheet-enter .37s var(--motion-pop) both; }
+.projects .record[open] .record-figure { animation:document-photo .5s var(--motion-pop) both; }
+

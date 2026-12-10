@@ -29,7 +29,10 @@ for (const switcher of document.querySelectorAll("[data-switcher]")) {
     panels[index].setAttribute("role", "tabpanel");
     panels[index].tabIndex = 0;
   });
+  let activeIndex = 0;
   const show = (index, animate) => {
+    panels[index].style.setProperty("--slide-from", index > activeIndex ? "2.2%" : "-2.2%");
+    activeIndex = index;
     tabs.forEach((tab, i) => {
       const active = i === index;
       tab.setAttribute("aria-selected", String(active));
@@ -67,6 +70,11 @@ if (filter) {
   const records = [...document.querySelectorAll(".record")];
   const count = document.querySelector("[data-filter-count]");
   options.forEach((option) => option.addEventListener("click", () => {
+    if (option.getAttribute("aria-pressed") === "true") return;
+    const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const oldPositions = new Map(records.filter(record => !record.hidden).map(record => {
+      return [record, record.getBoundingClientRect().top];
+    }));
     const statuses = option.dataset.status.split(",");
     let result = 0;
     records.forEach((record) => {
@@ -77,6 +85,17 @@ if (filter) {
     });
     options.forEach((button) => button.setAttribute("aria-pressed", String(button === option)));
     count.textContent = "显示 " + result + " 个项目";
+    if (!animate) return;
+    records.filter(record => !record.hidden).forEach((record, index) => {
+      const prior = oldPositions.get(record);
+      const movement = prior === undefined ? 12 : prior - record.getBoundingClientRect().top;
+      record.animate(
+        [{opacity: prior === undefined ? .25 : 1, transform:"translateY(" + movement + "px)"},
+          {opacity:1, transform:"translateY(0)"}],
+        {duration:345, delay:prior === undefined ? Math.min(70,index * 18) : 0,
+          easing:"cubic-bezier(.16,1,.3,1)",fill:"backwards"},
+      );
+    });
   }));
 }
 
@@ -291,7 +310,7 @@ if (deck) {
 }
 
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const areas = document.querySelectorAll(".tour-promo-grid figure, .section-head, .about-figure, .facilities .gantry");
+  const areas = document.querySelectorAll(".tour-promo-grid figure, .section-head, .about-figure, .facilities .gantry, .about .info-table, .process-line, .vessel-strip");
   const appear = new IntersectionObserver((changes, observer) => {
     for (const {target,isIntersecting} of changes) {
       if (isIntersecting) {

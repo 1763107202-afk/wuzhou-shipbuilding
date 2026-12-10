@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#edf5f4">
 <meta name="description" content="浏览五洲三维厂区，切换沿河和斜俯视视角，定位船台、生产车间与厂内路网。">
 <title>互动船厂 · 五洲船舶重工</title>
-<link rel="stylesheet" href="style.css">
-<script src="site.js" defer></script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><script type="module" src="yard-viewer.js"></script>
+<link rel="stylesheet" href="style.css?v=harbor3">
+<script src="site.js?v=harbor3" defer></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><script src="yard-entry.js?v=harbor3" defer></script>
 </head>
 <body class="inner tour">
 <a class="skip" href="#main">跳至主要内容</a>
@@ -39,7 +39,7 @@
     <img src="assets/harbor-wide.webp" alt="五洲厂房、沿河船台及延伸轨道梁的规划渲染图" fetchpriority="high" decoding="sync">
    </picture>
    <div class="viewer-start">
-    <button class="button" type="button" data-yard-start>进入互动船厂</button>
+    <button class="button" type="button" data-yard-start disabled>进入互动船厂</button>
     <progress class="viewer-progress" data-yard-progress max="100" aria-label="三维厂区加载进度" hidden></progress>
     <p class="viewer-status" role="status"></p>
     <a class="viewer-alternative" href="yard.html#yard-views" hidden>浏览厂区全景</a>
